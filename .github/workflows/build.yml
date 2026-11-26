@@ -1,0 +1,30 @@
+name: Build Nordic Gain VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+
+      - name: Build VST3
+        run: cmake --build build --config Release --parallel 3
+
+      - name: Package plugin
+        run: |
+          ditto -c -k --keepParent "build/NordicGain_artefacts/Release/VST3/Nordic Gain.vst3" NordicGain.zip
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: NordicGain-Mac
+          path: NordicGain.zip
